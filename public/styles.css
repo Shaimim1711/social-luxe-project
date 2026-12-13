@@ -390,3 +390,36 @@ h1.display,h2.section-title,.contact-band h2,.luxe-mark,.world-card h3,.world-ca
 }
 .concierge-hero .luxe-mark .luxe-signature{margin-top:var(--space-2)}
 .world-card .luxe-mark .luxe-signature{margin-top:var(--space-1);font-size:.83em}
+
+/* Inter Tight lockup with a single handwritten accent. */
+.concierge-hero .luxe-mark,.world-card .luxe-mark{
+  max-width:none;
+  white-space:nowrap;
+}
+.concierge-hero .luxe-mark{font-size:clamp(32px,9.7vw,112px)}
+.world-card .luxe-mark{font-size:clamp(28px,3.6vw,54px)}
+.luxe-mark .luxe-signature{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  padding:0 0 0 2px;
+  font-size:clamp(20px,3vw,38px);
+  line-height:1;
+}
+.luxe-signature .luxe-signature-by{
+  font-family:'Mrs Saint Delafield',Allura,cursive;
+  font-size:1.65em;
+  line-height:.85;
+  font-weight:400;
+}
+.luxe-signature .luxe-signature-sl{
+  font-family:'Inter Tight',Arial,sans-serif;
+  font-weight:800;
+  letter-spacing:-.02em;
+}
+.world-card .luxe-mark .luxe-signature{font-size:clamp(19px,2.4vw,25px)}
+.marketing-services .offerings{max-width:900px}
+.marketing-services{padding-top:var(--space-6)!important}
+@media(max-width:800px){
+  .world-card .luxe-mark{font-size:clamp(27px,7vw,52px)}
+}
