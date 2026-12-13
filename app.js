@@ -143,59 +143,111 @@
     readHash();
   }
 
-  const form = document.getElementById('enquiry-form');
+  const form = document.getElementById('guided-enquiry');
   if (!form) return;
-  const draftPanel = document.getElementById('draft-panel');
-  const draftText = document.getElementById('draft-text');
-  const draftOpen = document.getElementById('draft-open');
-  const draftCopy = document.getElementById('draft-copy');
-  const status = document.getElementById('form-status');
-  const serviceRadios = form.querySelectorAll('input[name="service"]');
-  const updateService = () => {
-    const isConcierge = form.elements.service.value === 'concierge';
-    document.getElementById('context-label').textContent = isConcierge ? 'Destination or venue' : 'Brand or venue';
-    document.getElementById('context').placeholder = isConcierge ? 'Where would you like to go?' : 'Your business name';
-    document.getElementById('message').placeholder = isConcierge ? 'Your plans, preferred dates and number of guests…' : 'Your project, audience and what you would like to achieve…';
-    document.getElementById('concierge-note').hidden = !isConcierge;
-    draftPanel.hidden = true;
-    status.textContent = '';
+  const stepEls = [...form.querySelectorAll('[data-enquiry-step]')];
+  const stepMap = Object.fromEntries(stepEls.map(el => [el.dataset.enquiryStep, el]));
+  const flow = ['service', 'interest', 'brief', 'context', 'timing', 'name', 'email'];
+  const choices = {
+    marketing: ['Social media management', 'Social Makeover', 'Training for our team', 'Creator partnerships or events', 'Something else'],
+    concierge: ['Dining reservation', 'Accommodation', 'A private occasion', 'Something else']
   };
-  const initial = new URLSearchParams(window.location.search).get('service');
-  if (initial === 'marketing' || initial === 'concierge') form.querySelector('input[value="' + initial + '"]').checked = true;
-  serviceRadios.forEach(radio => radio.addEventListener('change', updateService));
-  updateService();
-  form.addEventListener('input', event => {
-    if (event.target.name !== 'service') { draftPanel.hidden = true; status.textContent = ''; }
-  });
+  const next = document.getElementById('guided-next');
+  const back = document.getElementById('guided-back');
+  const progress = document.getElementById('guided-progress');
+  const progressText = document.getElementById('guided-progress-text');
+  const error = document.getElementById('guided-error');
+  const result = document.getElementById('guided-result');
+  const interestWrap = document.getElementById('guided-interests');
+  const context = document.getElementById('guided-context');
+  const timing = document.getElementById('guided-timing');
+  const brief = document.getElementById('guided-brief');
+  const name = document.getElementById('guided-name');
+  const email = document.getElementById('guided-email');
+  let index = 0;
+  let applied = '';
+  const service = () => form.querySelector('[name="service"]:checked')?.value || '';
+  function clearError() {
+    error.hidden = true;
+    error.textContent = '';
+    form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
+  }
+  function configure(which) {
+    if (!choices[which] || applied === which) return;
+    if (applied) { context.value = ''; timing.value = ''; brief.value = ''; }
+    applied = which;
+    interestWrap.replaceChildren();
+    for (const option of choices[which]) {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'interest';
+      input.value = option;
+      const span = document.createElement('span');
+      span.textContent = option;
+      label.append(input, span);
+      interestWrap.append(label);
+    }
+    const concierge = which === 'concierge';
+    const question = concierge ? 'Where are you planning to go?' : 'What’s your brand or venue?';
+    stepMap.context.querySelector('legend').textContent = question;
+    stepMap.context.querySelector('label').textContent = question;
+    document.getElementById('guided-context-hint').textContent = concierge ? 'A city or venue is enough. You can skip this.' : 'Add a name if it helps. You can skip this.';
+    document.getElementById('guided-timing-hint').textContent = concierge ? 'Add your preferred date or dates, if you know them.' : 'Add your preferred launch date or a rough timeframe, if you know it.';
+    document.getElementById('guided-brief-hint').textContent = concierge ? 'Tell us what you’d like to book and, if relevant, how many guests.' : 'Tell us what you’d like to achieve for your brand.';
+  }
+  function show(focus) {
+    const key = flow[index];
+    stepEls.forEach(el => { el.hidden = el !== stepMap[key]; });
+    back.hidden = index === 0;
+    progress.value = index + 1;
+    progressText.textContent = 'Question ' + (index + 1) + ' of ' + flow.length;
+    next.textContent = key === 'email' ? 'Finish preview' : ['context','timing'].includes(key) ? 'Continue or skip' : 'Continue';
+    clearError();
+    if (focus) stepMap[key].querySelector('legend').focus();
+  }
+  function reject(message, el) {
+    error.textContent = message;
+    error.hidden = false;
+    el?.setAttribute('aria-invalid', 'true');
+    el?.focus();
+  }
+  function preselect() {
+    const initial = new URLSearchParams(window.location.search).get('service');
+    if (initial === 'marketing' || initial === 'concierge') {
+      form.querySelector('[name="service"][value="' + initial + '"]').checked = true;
+      configure(initial);
+    }
+  }
   form.addEventListener('submit', event => {
     event.preventDefault();
-    if (!form.reportValidity()) return;
-    const data = new FormData(form);
-    const type = data.get('service') === 'concierge' ? 'Luxe Concierge by SL' : 'Marketing & Partnerships';
-    const subject = type + ' enquiry — ' + String(data.get('name')).trim();
-    const body = [
-      'Hello Social Luxe,', '', 'I would like to enquire about ' + type + '.', '',
-      'Name: ' + String(data.get('name')).trim(),
-      'Email: ' + String(data.get('email')).trim(),
-      (data.get('service') === 'concierge' ? 'Destination / venue: ' : 'Brand / venue: ') + (String(data.get('context')).trim() || 'To discuss'),
-      'Timing: ' + (String(data.get('timing')).trim() || 'Flexible / to discuss'),
-      'Budget: ' + (String(data.get('budget')).trim() || 'To discuss'),
-      '', String(data.get('message')).trim(), '', 'Kind regards,', String(data.get('name')).trim()
-    ].join('\n');
-    draftText.value = body;
-    draftOpen.href = 'mailto:hello@socialluxe.com.au?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-    draftPanel.hidden = false;
-    status.textContent = 'Your draft is ready. Open it in your email app, or copy it below.';
-    draftPanel.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' });
-    draftOpen.focus({ preventScroll: true });
-  });
-  draftCopy.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(draftText.value);
-      status.textContent = 'Copied. Paste your enquiry into an email to hello@socialluxe.com.au.';
-    } catch {
-      draftText.focus(); draftText.select();
-      status.textContent = 'Select and copy the text, then email hello@socialluxe.com.au.';
+    const key = flow[index];
+    if (key === 'service') {
+      if (!service()) return reject('Choose Marketing or Luxe Concierge to continue.', stepMap.service.querySelector('input'));
+      configure(service());
     }
+    if (key === 'interest' && !interestWrap.querySelector('input:checked')) return reject('Choose the option that fits best.', interestWrap.querySelector('input'));
+    if (key === 'brief' && brief.value.trim().length < 10) return reject('Add a short description of your request.', brief);
+    if (key === 'name' && !name.value.trim()) return reject('Enter a name to continue.', name);
+    if (key === 'email' && !email.validity.valid) return reject('Enter an email address in the right format.', email);
+    if (index < flow.length - 1) { index += 1; show(true); return; }
+    form.reset();
+    applied = '';
+    interestWrap.replaceChildren();
+    form.hidden = true;
+    result.hidden = false;
+    result.querySelector('h2').focus();
   });
+  form.addEventListener('input', clearError);
+  back.addEventListener('click', () => { if (index > 0) index -= 1; show(true); });
+  document.getElementById('guided-restart').addEventListener('click', () => {
+    index = 0;
+    preselect();
+    result.hidden = true;
+    form.hidden = false;
+    show(true);
+  });
+  preselect();
+  form.hidden = false;
+  show(false);
 })();

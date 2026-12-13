@@ -23,7 +23,7 @@ The public/ directory is committed so Vercel can deploy directly without a build
 
 ## Enquiries
 
-The form prepares an email addressed to the publicly listed hello@socialluxe.com.au. It never submits or stores visitor data. The visitor reviews the draft, opens their email application and sends it themselves. A copy fallback is included. No reservation is confirmed by submitting the form.
+All enquiry CTAs route to /enquire/. The preview presents one question at a time, branches for Marketing and Luxe Concierge, and never sends or stores answers. A published Social Luxe Typeform URL/ID and approved response routing are needed for a live Typeform embed. See docs/typeform-enquiry.md.
 
 ## Content status
 
