@@ -648,3 +648,34 @@ body .founder-layout{padding-top:var(--layout-stack)}
   .guided-options input{appearance:auto;box-shadow:none!important}
   .guided-options label:has(input:checked){border:2px solid Highlight}
 }
+
+/* Links indicate intent without decorative launch arrows. */
+.text-link,.concierge-photo-credit,.footer-legal a,.footer-column a:not(.brand){
+  border-bottom:0;
+  text-decoration:underline;
+  text-decoration-color:currentColor;
+  text-decoration-thickness:1px;
+  text-underline-offset:.24em;
+}
+.text-link,.concierge-photo-credit{padding-block:var(--space-1)}
+.concierge-photo-credit{color:#fff}
+.nav-link:hover,.footer-legal a:hover,.footer-column a:hover,.text-link:hover,.concierge-photo-credit:hover{
+  text-decoration-thickness:2px;
+}
+.venue-caption h3,.project-caption h3{text-underline-offset:.22em}
+.venue-card:is(:hover,:focus-visible) .venue-caption h3,.project-card:has(.project-cover:is(:hover,:focus-visible)) .project-caption h3{
+  text-decoration:underline;text-decoration-thickness:1px;
+}
+.dialog-copy #project-source{font-size:14px;margin-top:var(--space-1)}
+.footer-legal{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-2)}
+.policy-page{max-width:760px}
+.policy-page .policy-heading h1{margin:0 0 var(--space-2)}
+.policy-status{font-size:14px;color:var(--muted)}
+.policy-section{margin-top:var(--space-4)}
+.policy-page .policy-section h2{margin:0 0 var(--space-1);line-height:1.2}
+.policy-links{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-2);margin-top:var(--space-4)}
+@media(max-width:560px){
+  .footer-legal{flex-basis:100%}
+  .policy-page .policy-heading h1{font-size:clamp(36px,9vw,48px);overflow-wrap:normal}
+  .policy-section,.policy-links{margin-top:var(--space-3)}
+}
