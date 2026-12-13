@@ -361,3 +361,15 @@ h1.display,h2.section-title,.contact-band h2,.luxe-mark,.world-card h3,.world-ca
 @media(max-width:560px){
   .hero-heading h1{font-size:15.2vw;letter-spacing:-.025em}
 }
+
+/* Home: the wordmark, two entry points and supporting copy share one axis. */
+.home-page .hero-heading{text-align:center}
+.home-page .hero-heading h1{margin:0}
+.home-page .hero-subline{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-2);margin-top:var(--space-3)}
+.home-page .hero-subline>div{justify-content:center;gap:var(--space-2)}
+.home-page .hero-subline>p{margin:0;text-wrap:balance}
+.home-page .hero-subline .button{justify-content:center}
+@media(max-width:560px){
+  .home-page .hero-subline{margin-top:var(--space-2)}
+  .home-page .hero-subline>div{row-gap:var(--space-1)}
+}
