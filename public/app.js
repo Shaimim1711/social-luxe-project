@@ -145,13 +145,39 @@
 
   const form = document.getElementById('guided-enquiry');
   if (!form) return;
+  const route = form.dataset.route;
+  const legacy = new URLSearchParams(window.location.search).get('service');
+  if (route === 'general' && (legacy === 'marketing' || legacy === 'concierge')) {
+    window.location.replace('/enquire/' + legacy + '/');
+    return;
+  }
   const stepEls = [...form.querySelectorAll('[data-enquiry-step]')];
   const stepMap = Object.fromEntries(stepEls.map(el => [el.dataset.enquiryStep, el]));
-  const flow = ['service', 'interest', 'brief', 'context', 'timing', 'name', 'email'];
-  const choices = {
-    marketing: ['Social media management', 'Social Makeover', 'Training for our team', 'Creator partnerships or events', 'Something else'],
-    concierge: ['Dining reservation', 'Accommodation', 'A private occasion', 'Something else']
+  const profiles = {
+    general: {
+      flow: ['brief','name','email'],
+      brief: 'What would you like to talk about?',
+      hint: 'Tell us in your own words. A short note is enough.'
+    },
+    marketing: {
+      flow: ['interest','brief','context','name','email'],
+      choices: ['Social media management','Social Makeover','Training for our team','Creator partnerships or events','Something else'],
+      brief: 'What would you like to achieve?',
+      hint: 'Tell us about your project. Add a target date if you have one.',
+      context: 'What’s your brand or venue?',
+      contextHint: 'Add a name or link if it helps. You can skip this.'
+    },
+    concierge: {
+      flow: ['interest','brief','context','timing','name','email'],
+      choices: ['Dining reservation','Accommodation','A private occasion','Something else'],
+      brief: 'What would you like us to arrange?',
+      hint: 'Tell us what you have in mind and, if relevant, how many guests.',
+      context: 'Where are you planning to go?',
+      contextHint: 'A city or venue is enough. You can skip this.'
+    }
   };
+  const cfg = profiles[route] || profiles.general;
+  const flow = cfg.flow;
   const next = document.getElementById('guided-next');
   const back = document.getElementById('guided-back');
   const progress = document.getElementById('guided-progress');
@@ -159,25 +185,27 @@
   const error = document.getElementById('guided-error');
   const result = document.getElementById('guided-result');
   const interestWrap = document.getElementById('guided-interests');
-  const context = document.getElementById('guided-context');
-  const timing = document.getElementById('guided-timing');
   const brief = document.getElementById('guided-brief');
   const name = document.getElementById('guided-name');
   const email = document.getElementById('guided-email');
   let index = 0;
-  let applied = '';
-  const service = () => form.querySelector('[name="service"]:checked')?.value || '';
+  progress.max = flow.length;
+
   function clearError() {
     error.hidden = true;
     error.textContent = '';
     form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
   }
-  function configure(which) {
-    if (!choices[which] || applied === which) return;
-    if (applied) { context.value = ''; timing.value = ''; brief.value = ''; }
-    applied = which;
-    interestWrap.replaceChildren();
-    for (const option of choices[which]) {
+  function setQuestion(key, question, hint) {
+    const field = stepMap[key];
+    field.querySelector('legend').textContent = question;
+    if (field.querySelector('.sr-only')) field.querySelector('.sr-only').textContent = question;
+    if (hint) field.querySelector('.guided-hint').textContent = hint;
+  }
+  setQuestion('brief', cfg.brief, cfg.hint);
+  if (cfg.context) setQuestion('context', cfg.context, cfg.contextHint);
+  if (cfg.choices) {
+    for (const option of cfg.choices) {
       const label = document.createElement('label');
       const input = document.createElement('input');
       input.type = 'radio';
@@ -188,13 +216,6 @@
       label.append(input, span);
       interestWrap.append(label);
     }
-    const concierge = which === 'concierge';
-    const question = concierge ? 'Where are you planning to go?' : 'What’s your brand or venue?';
-    stepMap.context.querySelector('legend').textContent = question;
-    stepMap.context.querySelector('label').textContent = question;
-    document.getElementById('guided-context-hint').textContent = concierge ? 'A city or venue is enough. You can skip this.' : 'Add a name if it helps. You can skip this.';
-    document.getElementById('guided-timing-hint').textContent = concierge ? 'Add your preferred date or dates, if you know them.' : 'Add your preferred launch date or a rough timeframe, if you know it.';
-    document.getElementById('guided-brief-hint').textContent = concierge ? 'Tell us what you’d like to book and, if relevant, how many guests.' : 'Tell us what you’d like to achieve for your brand.';
   }
   function show(focus) {
     const key = flow[index];
@@ -212,28 +233,15 @@
     el?.setAttribute('aria-invalid', 'true');
     el?.focus();
   }
-  function preselect() {
-    const initial = new URLSearchParams(window.location.search).get('service');
-    if (initial === 'marketing' || initial === 'concierge') {
-      form.querySelector('[name="service"][value="' + initial + '"]').checked = true;
-      configure(initial);
-    }
-  }
   form.addEventListener('submit', event => {
     event.preventDefault();
     const key = flow[index];
-    if (key === 'service') {
-      if (!service()) return reject('Choose Marketing or Luxe Concierge to continue.', stepMap.service.querySelector('input'));
-      configure(service());
-    }
     if (key === 'interest' && !interestWrap.querySelector('input:checked')) return reject('Choose the option that fits best.', interestWrap.querySelector('input'));
     if (key === 'brief' && brief.value.trim().length < 10) return reject('Add a short description of your request.', brief);
     if (key === 'name' && !name.value.trim()) return reject('Enter a name to continue.', name);
     if (key === 'email' && !email.validity.valid) return reject('Enter an email address in the right format.', email);
     if (index < flow.length - 1) { index += 1; show(true); return; }
     form.reset();
-    applied = '';
-    interestWrap.replaceChildren();
     form.hidden = true;
     result.hidden = false;
     result.querySelector('h2').focus();
@@ -242,12 +250,10 @@
   back.addEventListener('click', () => { if (index > 0) index -= 1; show(true); });
   document.getElementById('guided-restart').addEventListener('click', () => {
     index = 0;
-    preselect();
     result.hidden = true;
     form.hidden = false;
     show(true);
   });
-  preselect();
   form.hidden = false;
   show(false);
 })();

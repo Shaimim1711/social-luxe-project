@@ -23,7 +23,7 @@ The public/ directory is committed so Vercel can deploy directly without a build
 
 ## Enquiries
 
-All enquiry CTAs route to /enquire/. The preview presents one question at a time, branches for Marketing and Luxe Concierge, and never sends or stores answers. A published Social Luxe Typeform URL/ID and approved response routing are needed for a live Typeform embed. See docs/typeform-enquiry.md.
+Three distinct guided enquiry routes: /enquire/ for general contact, /enquire/marketing/ and /enquire/concierge/. The Preview never submits or stores answers. Social Luxe intends to receive live requests in Supabase later; no provider is connected in this version. See docs/typeform-enquiry.md for the staging handoff.
 
 ## Content status
 

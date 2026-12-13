@@ -723,3 +723,8 @@ body .founder-layout{padding-top:var(--layout-stack)}
 @media(max-width:640px){
   .marketing-service-list>div{grid-template-columns:1fr;gap:var(--space-1);padding-block:var(--space-2)}
 }
+
+/* Alternate contact paths stay visible without adding a routing question. */
+.enquiry-switch{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-2);margin-top:var(--space-2)}
+.enquiry-switch .text-link{font-size:13px;padding:4px 0;text-decoration-thickness:1px}
+.enquiry-switch [aria-current="page"]{font-weight:700;text-decoration-thickness:2px}

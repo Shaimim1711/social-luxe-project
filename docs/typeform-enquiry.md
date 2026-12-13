@@ -1,7 +1,5 @@
-# Enquiry form handoff
+# Guided enquiry handoff
 
-The preview form is custom and keeps answers in page memory only. On completion it clears the inputs and reports no submission. No Typeform account or form ID is configured.
+The custom interface is inspired by one-question-at-a-time forms but does not use Typeform. Three separate preview-only routes exist: general (free-text message, name, email), Marketing (project type, goals, optional brand/venue, name, email), and Concierge (request type, brief, optional destination and dates, name, email). Legacy service query links route to the corresponding dedicated form. Nothing is collected, sent or retained in this preview.
 
-For a live embed use the client’s approved, published Typeform, route responses to the client’s confirmed inbox/workspace, agree on retention and privacy wording, and test once with fictional details after approval. Remove the preview-only form once the real embed is confirmed. Keep /enquire/ and preserve marketing/concierge preselection (Typeform URL parameters can choose an opening path; do not send visitor contact details in a URL).
-
-Questions: service; needs (marketing: management/makeover/training/partnerships/other; concierge: dining/stay/occasion/other); brief; optional brand/destination; optional timing; name; email. No payment, availability guarantee or booking confirmation.
+Social Luxe plans a dedicated Supabase project later. Before enabling live intake, confirm the correct client-owned project, region, access permissions, lawful data handling/retention, response routing, abuse controls, and updated privacy disclosures. Keep production and preview data separate. Test with sample data only. No payment, availability guarantee or booking confirmation is implied.
