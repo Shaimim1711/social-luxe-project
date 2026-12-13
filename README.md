@@ -5,7 +5,7 @@ Design-first website for Social Luxe and **Luxe Concierge by SL**.
 ## Design
 
 - Black-and-white interface with project photographs shown in their original colours.
-- Inter Tight headings, body and wordmark; Allura calligraphy.
+- Inter Tight headings, body and wordmark; Mrs Saint Delafield for the concierge signature, Allura for other calligraphy.
 - Responsive desktop/mobile layouts, accessible mobile navigation, native FAQ disclosures, reduced-motion support and subtle pointer-driven 3D tilt on project and venue photos. Content is immediately visible with no scroll reveals.
 - Dedicated /marketing/ and /concierge/ pages plus /the-house/, /enquire/ and /privacy/. The former /work/ page redirects to /marketing/.
 - Five original Instagram posts move in a seamless, continuously scrolling homepage reel. Hover slows it down; pointer/touch drag adds momentum, and buttons or keyboard controls select a card. Motion pauses on keyboard focus, open dialogs, hidden tabs, offscreen galleries and the Pause control. Reduced-motion preferences disable autoplay and momentum.

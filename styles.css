@@ -373,3 +373,20 @@ h1.display,h2.section-title,.contact-band h2,.luxe-mark,.world-card h3,.world-ca
   .home-page .hero-subline{margin-top:var(--space-2)}
   .home-page .hero-subline>div{row-gap:var(--space-1)}
 }
+
+/* Dedicated concierge signature, independent from the main Social Luxe wordmark. */
+@font-face{font-family:'Mrs Saint Delafield';src:url('/assets/fonts/mrs-saint-delafield.ttf') format('truetype');font-display:swap;font-style:normal;font-weight:400}
+.luxe-mark .luxe-signature{
+  display:block;
+  width:max-content;
+  max-width:100%;
+  padding:2px .12em 2px 0;
+  font-family:'Mrs Saint Delafield',Allura,cursive;
+  font-size:.66em;
+  font-weight:400;
+  line-height:1.05;
+  letter-spacing:0;
+  white-space:nowrap;
+}
+.concierge-hero .luxe-mark .luxe-signature{margin-top:var(--space-2)}
+.world-card .luxe-mark .luxe-signature{margin-top:var(--space-1);font-size:.83em}

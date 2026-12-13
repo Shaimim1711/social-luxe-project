@@ -22,7 +22,7 @@ def button(label, href, cls=''):
 def wordmark():
     return 'Social Luxe'
 def concierge_mark(tag='h2'):
-    return f'<{tag} class="luxe-mark">Luxe Concierge<span class="luxe-signature"><span class="script">by</span> <span class="brand">{wordmark()}</span></span></{tag}>'
+    return f'<{tag} class="luxe-mark">Luxe Concierge<span class="luxe-signature">by SL</span></{tag}>'
 def header(active=''):
     items = [('Marketing','/marketing/','marketing'),('Concierge','/concierge/','concierge'),('The house','/the-house/','house')]
     links = ''.join(f'<a href="{url}" class="nav-link"' + (' aria-current="page"' if active == key else '') + f'>{label}</a>' for label,url,key in items)
@@ -90,7 +90,7 @@ def write_page(path,title,description,content,active='',body_class=''):
     (folder/'index.html').write_text(unify_arrows(markup))
 write_page('','Social Luxe — Bali & Beyond','Influencer partnerships and private experiences. Social Luxe is based in Bali and working internationally.',HOME,body_class='home-page')
 write_page('marketing','Marketing & Partnerships — Social Luxe','Creator partnerships, brand experiences and hospitality collaborations with Social Luxe in Bali.',MARKETING,'marketing')
-write_page('concierge','Luxe Concierge by Social Luxe','Private hospitality, reservations and personal requests in Bali and beyond.',CONCIERGE,'concierge','concierge-page')
+write_page('concierge','Luxe Concierge by SL','Private hospitality, reservations and personal requests in Bali and beyond.',CONCIERGE,'concierge','concierge-page')
 write_page('the-house','The House — Social Luxe','Meet Social Luxe, founded by Grace Kelly. Based in Bali, working internationally.',HOUSE,'house')
 write_page('enquire','Make an Enquiry — Social Luxe','Discuss a brand collaboration or a private booking with Social Luxe.',(ROOT/'templates/enquire.html').read_text())
 write_page('privacy','Privacy & Enquiries — Social Luxe','How information and enquiries are handled on this website.',(ROOT/'templates/privacy.html').read_text())
