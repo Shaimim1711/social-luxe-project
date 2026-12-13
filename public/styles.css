@@ -289,7 +289,6 @@ html{scroll-padding-top:96px}
 body .section{padding-block:var(--section-space)}
 .site-header{background:rgba(255,255,255,.97);backdrop-filter:none}
 .mobile-menu{padding:var(--space-4) var(--page-gutter)}
-img{filter:grayscale(1)}
 img.partner-logo{filter:grayscale(1)}
 .brand-logos img.partner-logo{filter:brightness(0)}
 .project-logo img.partner-logo,.venue-logo img.partner-logo{filter:brightness(0) invert(1)}
