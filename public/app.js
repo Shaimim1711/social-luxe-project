@@ -29,15 +29,6 @@
   const updateHeader = () => { if (header) header.classList.toggle('scrolled', window.scrollY > 20); };
   updateHeader();
   window.addEventListener('scroll', updateHeader, { passive: true });
-  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.documentElement.classList.add('reveal-ready');
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); }
-      });
-    }, { threshold: 0.08, rootMargin: '0px 0px 25px 0px' });
-    document.querySelectorAll('.reveal').forEach(element => observer.observe(element));
-  }
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const motionToggle = document.getElementById('motion-toggle');
   if (motionToggle) {
@@ -63,7 +54,7 @@
     };
     const scrollGallery = direction => {
       const card = [...rail.querySelectorAll('.project-card')].find(card => !card.hidden);
-      rail.scrollBy({ left: direction * ((card?.getBoundingClientRect().width || 300) + 22), behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+      rail.scrollBy({ left: direction * ((card?.getBoundingClientRect().width || 300) + (Number.parseFloat(getComputedStyle(rail).columnGap) || 0)), behavior: reducedMotion.matches ? 'instant' : 'smooth' });
     };
     prev?.addEventListener('click', () => scrollGallery(-1));
     next?.addEventListener('click', () => scrollGallery(1));
