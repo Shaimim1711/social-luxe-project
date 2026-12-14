@@ -8,7 +8,7 @@ PUBLIC.mkdir(exist_ok=True)
 shutil.rmtree(PUBLIC / 'work', ignore_errors=True)
 (PUBLIC / 'material-scene.js').unlink(missing_ok=True)
 shutil.copytree(ROOT / 'assets', PUBLIC / 'assets', dirs_exist_ok=True)
-for name in ('styles.css', 'app.js', 'motion-gallery.js', 'hover-effects.js'):
+for name in ('styles.css','enquiry.css', 'app.js', 'motion-gallery.js', 'hover-effects.js'):
     if (ROOT / name).exists(): shutil.copyfile(ROOT / name, PUBLIC / name)
 PROJECTS = json.loads((ROOT / 'projects.json').read_text())
 
@@ -82,21 +82,21 @@ HOUSE = f'''<section class="shell page-intro house-intro"><h1 class="display">Th
 def write_page(path,title,description,content,active='',body_class=''):
     folder=PUBLIC/path;folder.mkdir(parents=True,exist_ok=True)
     data=json.dumps(PROJECTS,ensure_ascii=False).replace('<','\\u003c')
-    markup=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><meta name="description" content="{description}"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#ffffff"><meta property="og:title" content="{title}"><meta property="og:description" content="{description}"><meta property="og:type" content="website"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="preload" href="/assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/styles.css"><script src="/app.js" defer></script>{'<script src="/motion-gallery.js" defer></script>' if path=='' else ''}<script src="/hover-effects.js" defer></script></head><body class="{body_class}">{header(active)}<main id="main">{content}</main>{footer()}{modal()}<script id="projects-data" type="application/json">{data}</script></body></html>'''
+    markup=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><meta name="description" content="{description}"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#ffffff"><meta property="og:title" content="{title}"><meta property="og:description" content="{description}"><meta property="og:type" content="website"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="preload" href="/assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/styles.css">{'<link rel="stylesheet" href="/enquiry.css">' if body_class=="enquiry-page" else ''}<script src="/app.js" defer></script>{'<script src="/motion-gallery.js" defer></script>' if path=='' else ''}<script src="/hover-effects.js" defer></script></head><body class="{body_class}">{header(active)}<main id="main">{content}</main>{footer()}{modal()}<script id="projects-data" type="application/json">{data}</script></body></html>'''
     (folder/'index.html').write_text(markup)
 write_page('','Social Luxe — Bali & Beyond','Social media management for brands and private concierge. Social Luxe is based in Bali and works internationally.',HOME,body_class='home-page')
 write_page('marketing','Social Media Management & Marketing — Social Luxe','Social media management, content creation, Social Makeover and in-house training for brands and venues. Based in Bali.',MARKETING,'marketing')
 write_page('concierge','Luxe Concierge by SL','Private hospitality, reservations and personal requests in Bali and beyond.',CONCIERGE,'concierge','concierge-page')
 write_page('the-house','The House — Social Luxe','Meet Social Luxe, founded by Grace Kelly. Based in Bali, working internationally.',HOUSE,'house')
-def enquiry_view(route, title, intro):
+def enquiry_view(route, title):
     template = (ROOT/'templates/enquire.html').read_text()
-    template = template.replace('__FORM_TITLE__', title).replace('__FORM_INTRO__', intro).replace('__FORM_ROUTE__', route)
+    template = template.replace('__FORM_TITLE__', title).replace('__FORM_ROUTE__', route)
     for option in ('general','marketing','concierge'):
         template = template.replace('__CURRENT_' + option.upper() + '__', ' aria-current="page"' if option == route else '')
     return template
-write_page("enquire","General Enquiry — Social Luxe","Contact Social Luxe about a general request or collaboration.",enquiry_view("general","General enquiry","Tell us what you’d like to talk about. There’s no need to choose a service."))
-write_page("enquire/marketing","Marketing Enquiry — Social Luxe","Enquire about social media management, a Social Makeover, team training or creator partnerships.",enquiry_view("marketing","Marketing enquiry","Tell us about your brand and what you want to achieve."))
-write_page("enquire/concierge","Concierge Enquiry — Social Luxe","Enquire about a private booking with Luxe Concierge by SL.",enquiry_view("concierge","Concierge enquiry","Tell us what you’d like to arrange, from a table to a stay or a private occasion."))
+write_page("enquire","General Enquiry — Social Luxe","Contact Social Luxe about a general request or collaboration.",enquiry_view("general","General enquiry"),body_class="enquiry-page")
+write_page("enquire/marketing","Marketing Enquiry — Social Luxe","Enquire about social media management, a Social Makeover, team training or creator partnerships.",enquiry_view("marketing","Marketing enquiry"),body_class="enquiry-page")
+write_page("enquire/concierge","Concierge Enquiry — Social Luxe","Enquire about a private booking with Luxe Concierge by SL.",enquiry_view("concierge","Concierge enquiry"),body_class="enquiry-page")
 write_page("privacy","Privacy Policy — Social Luxe","How Social Luxe handles information on the website preview and in correspondence.",(ROOT/'templates/privacy.html').read_text())
 write_page("cookies","Cookie Notice — Social Luxe","Cookies and technical storage used by the Social Luxe preview.",(ROOT/'templates/cookies.html').read_text())
 write_page("terms","Website Terms of Use — Social Luxe","Terms for browsing the Social Luxe website preview and viewing its content.",(ROOT/'templates/terms.html').read_text())

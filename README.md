@@ -23,7 +23,7 @@ The public/ directory is committed so Vercel can deploy directly without a build
 
 ## Enquiries
 
-Three distinct guided enquiry routes: /enquire/ for general contact, /enquire/marketing/ and /enquire/concierge/. The Preview never submits or stores answers. Social Luxe intends to receive live requests in Supabase later; no provider is connected in this version. See docs/typeform-enquiry.md for the staging handoff.
+Three distinct guided enquiry routes: /enquire/ for general contact, /enquire/marketing/ and /enquire/concierge/. Each form has three steps: name, request and reply details. Marketing and Concierge support multiple services and an optional date or date range. The Preview never submits or stores answers. Social Luxe intends to receive live requests in Supabase later; no provider is connected in this version. See docs/typeform-enquiry.md for the staging handoff.
 
 ## Content status
 

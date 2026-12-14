@@ -151,109 +151,170 @@
     window.location.replace('/enquire/' + legacy + '/');
     return;
   }
-  const stepEls = [...form.querySelectorAll('[data-enquiry-step]')];
-  const stepMap = Object.fromEntries(stepEls.map(el => [el.dataset.enquiryStep, el]));
+  const byId = id => document.getElementById('guided-' + id);
+  const steps = [...form.querySelectorAll('[data-enquiry-step]')];
   const profiles = {
-    general: {
-      flow: ['brief','name','email'],
-      brief: 'What would you like to talk about?',
-      hint: 'Tell us in your own words. A short note is enough.'
-    },
     marketing: {
-      flow: ['interest','brief','context','name','email'],
-      choices: ['Social media management','Social Makeover','Training for our team','Creator partnerships or events','Something else'],
-      brief: 'What would you like to achieve?',
-      hint: 'Tell us about your project. Add a target date if you have one.',
-      context: 'What’s your brand or venue?',
-      contextHint: 'Add a name or link if it helps. You can skip this.'
+      title: 'Your project',
+      context: 'Brand or venue (optional)',
+      placeholder: 'Brand name or website',
+      services: [
+        ['management', 'Social media management'],
+        ['makeover', 'Social Makeover'],
+        ['training', 'Team training'],
+        ['partnerships', 'Creator partnerships & events'],
+        ['other', 'Something else']
+      ]
     },
     concierge: {
-      flow: ['interest','brief','context','timing','name','email'],
-      choices: ['Dining reservation','Accommodation','A private occasion','Something else'],
-      brief: 'What would you like us to arrange?',
-      hint: 'Tell us what you have in mind and, if relevant, how many guests.',
-      context: 'Where are you planning to go?',
-      contextHint: 'A city or venue is enough. You can skip this.'
+      title: 'Your plans',
+      context: 'City or venue',
+      placeholder: 'e.g. Bali or a specific restaurant',
+      services: [
+        ['dining', 'Dining & nightlife'],
+        ['stay', 'Villas & stays'],
+        ['transport', 'Drivers & transfers'],
+        ['occasion', 'Events & experiences'],
+        ['visa', 'Visa assistance'],
+        ['other', 'Something else']
+      ]
     }
   };
-  const cfg = profiles[route] || profiles.general;
-  const flow = cfg.flow;
-  const next = document.getElementById('guided-next');
-  const back = document.getElementById('guided-back');
-  const progress = document.getElementById('guided-progress');
-  const progressText = document.getElementById('guided-progress-text');
-  const error = document.getElementById('guided-error');
-  const result = document.getElementById('guided-result');
-  const interestWrap = document.getElementById('guided-interests');
-  const brief = document.getElementById('guided-brief');
-  const name = document.getElementById('guided-name');
-  const email = document.getElementById('guided-email');
+  const cfg = profiles[route];
+  const interests = byId('interests');
+  const brief = byId('brief');
+  const start = byId('start');
+  const end = byId('end');
+  const error = byId('error');
   let index = 0;
-  progress.max = flow.length;
+
+  function addChoice(parent, name, value, text, type) {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = type;
+    input.name = name;
+    input.value = value;
+    const span = document.createElement('span');
+    span.textContent = text;
+    label.append(input, span);
+    parent.append(label);
+  }
+
+  if (cfg) {
+    byId('request-title').textContent = cfg.title;
+    byId('context-label').textContent = cfg.context;
+    byId('context').placeholder = cfg.placeholder;
+    byId('context').required = route === 'concierge';
+    byId('context-row').hidden = false;
+    byId('services-row').hidden = false;
+    byId('timing').hidden = false;
+    for (const [id, label] of cfg.services) addChoice(interests, 'service', id, label, 'checkbox');
+  }
+
+  function syncRequest() {
+    if (!cfg) return;
+    const selected = [...interests.querySelectorAll('input:checked')].map(input => input.value);
+    const other = selected.includes('other');
+    byId('brief-row').hidden = !other;
+    brief.required = other;
+    brief.disabled = !other;
+    byId('brief-label').textContent = 'Tell us a little more';
+    const showGuests = route === 'concierge' && selected.some(item => item === 'dining' || item === 'occasion');
+    byId('guests').hidden = !showGuests;
+    byId('context-row').classList.toggle('has-guests', showGuests);
+    byId('party').disabled = !showGuests;
+  }
+
+  function syncDates() {
+    const mode = form.querySelector('[name="date-mode"]:checked').value;
+    byId('dates').hidden = mode === 'flexible';
+    byId('dates').classList.toggle('is-range', mode === 'range');
+    byId('end-row').hidden = mode !== 'range';
+    byId('start-label').textContent = mode === 'range' ? 'Start date' : 'Date';
+    start.disabled = mode === 'flexible';
+    end.disabled = mode !== 'range';
+    end.min = start.value;
+  }
+
+  function syncContact() {
+    const whatsapp = form.querySelector('[name=contact-mode]:checked').value === 'whatsapp';
+    byId('email').required = !whatsapp;
+    byId('phone').required = whatsapp;
+    byId('email-optional').hidden = !whatsapp;
+    byId('phone-optional').hidden = whatsapp;
+  }
 
   function clearError() {
     error.hidden = true;
     error.textContent = '';
-    form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
+    form.querySelectorAll('[aria-invalid]').forEach(el => {
+      el.removeAttribute('aria-invalid');
+      el.removeAttribute('aria-describedby');
+    });
   }
-  function setQuestion(key, question, hint) {
-    const field = stepMap[key];
-    field.querySelector('legend').textContent = question;
-    if (field.querySelector('.sr-only')) field.querySelector('.sr-only').textContent = question;
-    if (hint) field.querySelector('.guided-hint').textContent = hint;
-  }
-  setQuestion('brief', cfg.brief, cfg.hint);
-  if (cfg.context) setQuestion('context', cfg.context, cfg.contextHint);
-  if (cfg.choices) {
-    for (const option of cfg.choices) {
-      const label = document.createElement('label');
-      const input = document.createElement('input');
-      input.type = 'radio';
-      input.name = 'interest';
-      input.value = option;
-      const span = document.createElement('span');
-      span.textContent = option;
-      label.append(input, span);
-      interestWrap.append(label);
-    }
-  }
-  function show(focus) {
-    const key = flow[index];
-    stepEls.forEach(el => { el.hidden = el !== stepMap[key]; });
-    back.hidden = index === 0;
-    progress.value = index + 1;
-    progressText.textContent = 'Question ' + (index + 1) + ' of ' + flow.length;
-    next.textContent = key === 'email' ? 'Finish preview' : ['context','timing'].includes(key) ? 'Continue or skip' : 'Continue';
-    clearError();
-    if (focus) stepMap[key].querySelector('legend').focus();
-  }
+
   function reject(message, el) {
     error.textContent = message;
     error.hidden = false;
-    el?.setAttribute('aria-invalid', 'true');
-    el?.focus();
+    el.setAttribute('aria-invalid', 'true');
+    el.setAttribute('aria-describedby', error.id);
+    el.focus();
   }
+
+  function show(focus) {
+    steps.forEach((step, i) => { step.hidden = i !== index; });
+    byId('back').hidden = index === 0;
+    byId('progress').value = index + 1;
+    byId('progress-text').textContent = 'Step ' + (index + 1) + ' of ' + steps.length;
+    byId('next').textContent = index === steps.length - 1 ? 'Finish preview' : 'Continue';
+    clearError();
+    if (focus) {
+      steps[index].querySelector('legend').focus({ preventScroll: true });
+      if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }
+
   form.addEventListener('submit', event => {
     event.preventDefault();
-    const key = flow[index];
-    if (key === 'interest' && !interestWrap.querySelector('input:checked')) return reject('Choose the option that fits best.', interestWrap.querySelector('input'));
-    if (key === 'brief' && brief.value.trim().length < 10) return reject('Add a short description of your request.', brief);
-    if (key === 'name' && !name.value.trim()) return reject('Enter a name to continue.', name);
-    if (key === 'email' && !email.validity.valid) return reject('Enter an email address in the right format.', email);
-    if (index < flow.length - 1) { index += 1; show(true); return; }
+    if (index === 0) {
+      if (!byId('first').value.trim()) return reject('Enter your first name.', byId('first'));
+      if (!byId('last').value.trim()) return reject('Enter your last name.', byId('last'));
+    } else if (index === 1) {
+      if (byId('context').required && !byId('context').value.trim()) return reject('Add a city or venue.', byId('context'));
+      if (cfg && !interests.querySelector('input:checked')) return reject('Select at least one option.', interests.querySelector('input'));
+      if (brief.required && !brief.value.trim()) return reject('Add a short note about your enquiry.', brief);
+      if (cfg && !start.disabled && (!start.value || !start.validity.valid)) { byId('timing').open = true; return reject('Choose a date, or select Flexible.', start); }
+      if (cfg && !end.disabled && (!end.value || !end.validity.valid)) { byId('timing').open = true; return reject('Choose an end date on or after the start date.', end); }
+    } else {
+      if (byId('phone').required && byId('phone').value.replace(/\D/g, '').length < 6) return reject('Enter the number you use for WhatsApp.', byId('phone'));
+      if (!byId('email').validity.valid) return reject('Enter a valid email address.', byId('email'));
+    }
+    if (index < steps.length - 1) { index++; show(true); return; }
     form.reset();
+    syncRequest();
+    syncDates();
+    syncContact();
+    byId('timing').open = false;
     form.hidden = true;
-    result.hidden = false;
-    result.querySelector('h2').focus();
+    byId('result').hidden = false;
+    byId('result').querySelector('h2').focus();
   });
-  form.addEventListener('input', clearError);
-  back.addEventListener('click', () => { if (index > 0) index -= 1; show(true); });
-  document.getElementById('guided-restart').addEventListener('click', () => {
+  form.addEventListener('input', event => {
+    clearError();
+    if (event.target.name === 'contact-mode') syncContact();
+    if (event.target.name === 'service') syncRequest();
+    if (event.target.name === 'date-mode' || event.target === start) syncDates();
+  });
+  byId('back').addEventListener('click', () => { if (index) { index--; show(true); } });
+  byId('restart').addEventListener('click', () => {
     index = 0;
-    result.hidden = true;
+    byId('result').hidden = true;
     form.hidden = false;
     show(true);
   });
+  syncRequest();
+  syncDates();
+  syncContact();
   form.hidden = false;
   show(false);
 })();
