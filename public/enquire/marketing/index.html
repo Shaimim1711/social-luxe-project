@@ -7,9 +7,11 @@
     <p id="guided-progress-text" class="guided-progress-text"></p>
     <progress id="guided-progress" max="3" value="1" aria-label="Enquiry progress"></progress>
     <fieldset data-enquiry-step="you"><legend tabindex="-1">Let’s get to know you</legend>
-      <div class="enquiry-fields enquiry-pair">
+      <div class="enquiry-fields"><div class="enquiry-pair">
         <label class="enquiry-field">First name<input type="text" id="guided-first" autocomplete="given-name" maxlength="80" required></label>
         <label class="enquiry-field">Last name<input type="text" id="guided-last" autocomplete="family-name" maxlength="80" required></label>
+      </div>
+        <label class="enquiry-field"><span>Business name <span class="enquiry-optional">Optional</span></span><input type="text" id="guided-business" autocomplete="organization" maxlength="150" placeholder="Company or organisation"></label>
       </div>
     </fieldset>
     <fieldset data-enquiry-step="request" hidden><legend id="guided-request-title" tabindex="-1">Your enquiry</legend>
@@ -37,7 +39,7 @@
         </div></details>
       </div>
     </fieldset>
-    <fieldset data-enquiry-step="contact" hidden><legend tabindex="-1">How can we reach you?</legend>
+    <fieldset data-enquiry-step="contact" hidden><legend tabindex="-1">Where would you prefer us to contact you?</legend>
       <div class="enquiry-fields">
         <div class="guided-options enquiry-contact-modes" role="group" aria-label="Preferred contact method">
           <label><input type="radio" name="contact-mode" value="email" checked><span>Email</span></label>

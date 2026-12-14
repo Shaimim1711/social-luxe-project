@@ -156,8 +156,8 @@
   const profiles = {
     marketing: {
       title: 'Your project',
-      context: 'Brand or venue (optional)',
-      placeholder: 'Brand name or website',
+      context: 'Website or social profile (optional)',
+      placeholder: 'Website or @handle',
       services: [
         ['management', 'Social media management'],
         ['makeover', 'Social Makeover'],
